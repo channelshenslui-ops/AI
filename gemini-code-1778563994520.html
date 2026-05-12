@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Vision Studio - AI 视频生成旗舰站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #020617; color: white; }
+        .gemini-gradient { background: linear-gradient(90deg, #4285F4, #9B51E0, #EA4335); }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .loading-shimmer { background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-10">
+
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto text-center mb-12">
+        <h1 class="text-4xl md:text-6xl font-black mb-4 tracking-tighter">
+            GEMINI <span class="text-transparent bg-clip-text gemini-gradient">VISION</span>
+        </h1>
+        <p class="text-slate-400 text-lg">由 Google Gemini 3 Flash & Veo 模型驱动的创作引擎</p>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- 卡片 1: Text to Image -->
+        <section class="glass-card p-6 rounded-3xl flex flex-col">
+            <div class="text-3xl mb-4">🎨</div>
+            <h2 class="text-xl font-bold mb-2">Text to Image</h2>
+            <p class="text-sm text-slate-400 mb-6">生成高精度 Nano Banana 2 图像</p>
+            
+            <div class="mt-auto space-y-4">
+                <textarea class="w-full bg-slate-900/50 border border-slate-700 rounded-xl p-3 text-sm h-28 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="描述你想要的画面..."></textarea>
+                <label class="flex items-center justify-center gap-2 w-full py-2 border border-dashed border-slate-600 rounded-xl cursor-pointer hover:bg-slate-800 transition">
+                    <span class="text-xs text-slate-300">📁 上传参考图 (可选)</span>
+                    <input type="file" class="hidden">
+                </label>
+                <button onclick="simulateRun(this, '图片生成中...')" class="w-full py-4 rounded-xl font-bold gemini-gradient hover:opacity-90 transition transform active:scale-95">
+                    Text to Image ✨
+                </button>
+            </div>
+        </section>
+
+        <!-- 卡片 2: Text to Video -->
+        <section class="glass-card p-6 rounded-3xl flex flex-col border-blue-500/30">
+            <div class="text-3xl mb-4">🎬</div>
+            <h2 class="text-xl font-bold mb-2">Text to Video</h2>
+            <p class="text-sm text-slate-400 mb-6">调用 Veo 引擎生成 1080p 视频</p>
+            
+            <div class="mt-auto space-y-4">
+                <textarea class="w-full bg-slate-900/50 border border-slate-700 rounded-xl p-3 text-sm h-28 focus:ring-2 focus:ring-purple-500 outline-none" placeholder="描述动作、运镜、光影..."></textarea>
+                <label class="flex items-center justify-center gap-2 w-full py-2 border border-dashed border-slate-600 rounded-xl cursor-pointer hover:bg-slate-800 transition">
+                    <span class="text-xs text-slate-300">📁 上传首帧图片 (可选)</span>
+                    <input type="file" class="hidden">
+                </label>
+                <button onclick="simulateRun(this, 'Veo 视频渲染中...')" class="w-full py-4 rounded-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 hover:opacity-90 transition transform active:scale-95">
+                    Text to Video 🎥
+                </button>
+            </div>
+        </section>
+
+        <!-- 卡片 3: AI Lip-Sync -->
+        <section class="glass-card p-6 rounded-3xl flex flex-col">
+            <div class="text-3xl mb-4">🎤</div>
+            <h2 class="text-xl font-bold mb-2">AI Lip-Sync</h2>
+            <p class="text-sm text-slate-400 mb-6">让照片同步你的台词与表情</p>
+            
+            <div class="mt-auto space-y-4">
+                <textarea class="w-full bg-slate-900/50 border border-slate-700 rounded-xl p-3 text-sm h-28 focus:ring-2 focus:ring-red-500 outline-none" placeholder="输入你想让 AI 说出的台词..."></textarea>
+                <label class="flex items-center justify-center gap-2 w-full py-2 border-2 border-dashed border-blue-500/50 bg-blue-500/5 rounded-xl cursor-pointer hover:bg-blue-500/10 transition">
+                    <span class="text-xs text-blue-300">🚀 必须上传一张人像照片</span>
+                    <input type="file" class="hidden">
+                </label>
+                <button onclick="simulateRun(this, '语音口型同步中...')" class="w-full py-4 rounded-xl font-bold bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-90 transition transform active:scale-95">
+                    AI 影片对嘴 ✨
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Result Area -->
+    <div id="result-container" class="max-w-7xl mx-auto mt-12 hidden">
+        <div class="glass-card p-8 rounded-3xl text-center">
+            <h3 id="status-text" class="mb-4 font-mono">正在连接 Gemini 服务器...</h3>
+            <div class="w-full h-64 md:h-96 rounded-2xl loading-shimmer flex items-center justify-center">
+                <p class="text-slate-500">预览窗口 (生成结果将在此显示)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function simulateRun(btn, msg) {
+            const container = document.getElementById('result-container');
+            const status = document.getElementById('status-text');
+            container.classList.remove('hidden');
+            status.innerText = msg;
+            btn.disabled = true;
+            btn.innerText = "处理中...";
+            
+            // 滚动到预览区
+            container.scrollIntoView({ behavior: 'smooth' });
+
+            // 这里对接真正的 API 调用代码
+            console.log("正在调用 Gemini API...");
+        }
+    </script>
+</body>
+</html>
